@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- FIX: Added both 'icon' and 'shortcut icon' with cache-buster parameter (?v=3) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{uploaded:static-assets-upload7388943207916988923-removebg-preview.png-40c8b370-dc66-42d7-a098-fa50c299a241}}?v=3">
+    <link rel="shortcut icon" href="{{uploaded:static-assets-upload7388943207916988923-removebg-preview.png-40c8b370-dc66-42d7-a098-fa50c299a241}}?v=3">
+    <title>Zipper4343 hacks</title>
+    <!-- Load Google Fonts: Inter for body, Titan One for buttons/headers -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=Titan+One&display=swap" rel="stylesheet">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Defensive height setting to ensure full background coverage */
+        html {
+            height: 100%;
+        }
+        /* Custom font and Blooket-style dark background with a subtle checker pattern */
+        body {
+            height: 100%; /* Ensure body takes full html height */
+            font-family: 'Inter', sans-serif;
+            
+            /* Blooket dark background color from the provided HTML snippet */
+            background-color: #292929; 
+            
+            /* Increased visibility checkerboard pattern (was 0.05, now 0.15) */
+            background-image: 
+                linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, 0.15) 25%, rgba(255, 255, 255, 0.15) 26%, transparent 27%), 
+                linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, 0.15) 25%, rgba(255, 255, 255, 0.15) 26%, transparent 27%);
+            
+            background-size: 40px 40px; /* Reduced size for a tighter grid */
+            background-attachment: fixed; /* Ensures pattern stays fixed when scrolling */
+        }
+
+        /* Class for applying Titan One to header text */
+        .titan-text {
+            font-family: 'Titan One', cursive;
+            font-weight: 400; /* Ensure no extra bolding is applied */
+            /* Add shadow to match Blooket header text style */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* --- Custom 3D Button Style (Blooket Emulation) --- */
+        .blooket-button-container {
+            position: relative;
+            --button-depth: 6px; 
+            --main-color: #3b82f6; /* Default Blue */
+            --edge-color: #1d4ed8; /* Default Dark Blue */
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+            display: block; 
+            text-decoration: none;
+        }
+        
+        /* ADDED: Max width for buttons to allow them to be centered in their grid cell */
+        .button-wrapper {
+            max-width: 320px; 
+            width: 100%;
+        }
+
+        /* New class for the clicked/copied state (Green) */
+        .blooket-button-container.copied {
+            --main-color: #22c55e; /* Green-500 */
+            --edge-color: #15803d; /* Green-700 */
+        }
+
+        .blooket-button-front {
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-family: 'Titan One', cursive;
+            font-weight: 400;
+            text-align: center;
+            color: white;
+            /* Use custom properties for dynamic color */
+            background-color: var(--main-color);
+            box-shadow: 0 var(--button-depth) 0 0 var(--edge-color);
+            transition: all 0.2s ease; /* Increased transition time for smoother color change */
+            transform: translateY(0);
+            display: block;
+        }
+
+        .blooket-button-container:hover .blooket-button-front {
+            filter: brightness(1.05); 
+            transform: translateY(-1px);
+        }
+
+        .blooket-button-container:active .blooket-button-front {
+            transform: translateY(var(--button-depth));
+            box-shadow: 0 0 0 0 var(--edge-color);
+        }
+
+        /* Custom style for the category headers */
+        .category-header {
+            font-family: 'Titan One', cursive;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header updated: Increased font sizes (text-5xl sm:text-6xl) -->
+        <header class="text-center py-6 mb-8 titan-text">
+            <h1 class="text-5xl sm:text-6xl text-white">
+                Zipper4343 Hacks
+            </h1>
+            <!-- Subtitle updated with new instructions -->
+            <p class="text-white/80 mt-2 text-lg sm:text-xl">
+                **Drag any button directly to your browser's bookmark bar.** Click the button to copy the raw code.
+            </p>
+        </header>
+
+        <!-- Loading / Error Message Area: removed box styling, set text color to white -->
+        <div id="status-message" class="text-center text-lg text-white p-4">
+            Loading available cheats...
+        </div>
+
+        <!-- Code Buttons Container - NOW serves as the container for all CATEGORY sections -->
+        <div id="cheats-sections-container" class="space-y-12 pb-12">
+            <!-- Game mode sections (Global, GUI, Crypto, etc.) will be injected here by JavaScript -->
+        </div>
+
+        <!-- Notification Bar (Hidden by default) -->
+        <div id="notification-bar" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 p-3 bg-green-600 text-white font-semibold rounded-lg shadow-xl transition-opacity duration-300 opacity-0 pointer-events-none">
+            Code copied to clipboard!
+        </div>
+    </div>
+
+    <!-- Footer/Creator Tag - NEW ADDITION -->
+    <div class="fixed bottom-4 right-4 text-xs text-white/60 font-semibold">
+        made by BLOOKETZIPPER4343
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const REPO_OWNER = "Blooket-Council";
+        const REPO_NAME = "Blooket-Cheats";
+        const API_BASE = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/`;
+        const RAW_URL_BASE = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/`;
+
+        // Paths
+        const GLOBAL_PATH = "cheats/global"; 
+        const GAMEMODES_BASE_PATH = "cheats/gamemodes";
+        const GUI_PATH = "cheats/gui.js";
+        const MOBILE_GUI_PATH = "cheats/mobileGui.js";
+
+        const GUI_FILE_NAME = "gui.js";
+        const MOBILE_GUI_FILE_NAME = "mobileGui.js";
+        
+        // List of game mode folders to check inside GAMEMODES_BASE_PATH
+        // UPDATED: Added 'cafe', 'crazy-kingdom', 'deceptive-dinos', and 'quest'
+        const GAME_MODE_PATHS = [
+            "battle-royale",
+            "blook-rush",
+            "cafe", // Added: Cafe game mode
+            "classic",
+            "crazy-kingdom", // Added: Crazy Kingdom game mode
+            "crypto-hack",
+            "defense",
+            "deceptive-dinos", // Added: Deceptive Dinos game mode
+            "dino-dig",
+            "factory",
+            "fishing-frenzy",
+            "gold-quest",
+            "ice-cream",
+            "monster-brawl",
+            "quest", // Added: Quest game mode
+            "racing",
+            "tower-defense",
+            "tower-defense-2",
+        ];
+
+        // Define cheats to exclude (redundant files/duplicates)
+        const EXCLUDED_CHEATS = [
+            'subhighlightanswers.js', 'exp.js', 'every-answer-correct.js', 'money.js', 'max-tokens.js', 
+            'unlimited-token.js', 'disable-cooldown.js', 'tokens.js', 'blook-in-game.js',
+            'tower-defense-auto-upgrade-towers.js' // Exclude a specific tower defense cheat if necessary
+        ];
+
+        // DOM elements
+        const sectionsContainer = document.getElementById('cheats-sections-container');
+        const statusMessage = document.getElementById('status-message');
+        const notificationBar = document.getElementById('notification-bar');
+        
+        // --- Utility Functions ---
+
+        /**
+         * Fallback function to copy text to the clipboard using an old method.
+         * @param {string} text The text content to copy.
+         */
+        function copyTextToClipboard(text) {
+            let success = false;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.top = '0';
+            textarea.style.left = '0';
+            textarea.style.opacity = '0';
+            
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+
+            try {
+                success = document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy command failed:', err);
+                success = false;
+            }
+
+            document.body.removeChild(textarea);
+            return success;
+        }
+
+        /**
+         * Displays a temporary notification message.
+         * @param {string} message The message to display.
+         * @param {string} color The Tailwind background color class (e.g., 'bg-green-600').
+         */
+        function showNotification(message, color = 'bg-green-600') {
+            notificationBar.textContent = message;
+            // Note: This replaces the entire bg- class, handling dynamic changes
+            notificationBar.className = notificationBar.className.replace(/bg-[\w-]+/g, '').trim() + ` ${color}`;
+            notificationBar.classList.remove('opacity-0', 'pointer-events-none');
+            notificationBar.classList.add('opacity-100', 'pointer-events-auto');
+
+            setTimeout(() => {
+                notificationBar.classList.remove('opacity-100', 'pointer-events-auto');
+                notificationBar.classList.add('opacity-0', 'pointer-events-none');
+            }, 2000);
+        }
+
+        /**
+         * Copies the raw cheat code content to the clipboard and handles button styling.
+         */
+        function copyRawCodeToClipboard(e, fileName, codeContent) {
+            e.preventDefault(); // Prevent default link navigation
+            
+            const buttonContainer = e.currentTarget; 
+            const success = copyTextToClipboard(codeContent);
+            const displayName = buttonContainer.querySelector('.blooket-button-front').textContent;
+
+            if (success) {
+                showNotification(`Raw code for '${displayName}' copied to clipboard!`);
+                
+                // --- LOGIC: Turn Button Green ---
+                buttonContainer.classList.add('copied');
+                
+                setTimeout(() => {
+                    buttonContainer.classList.remove('copied');
+                }, 2000);
+            } else {
+                showNotification('Copy failed. Drag button to bookmark bar instead.', 'bg-yellow-600');
+            }
+        }
+        
+        /**
+         * Calculates the clean display name for a cheat file.
+         * @param {string} fileName The file name (e.g., 'gold-and-xp.js').
+         * @returns {string} The formatted display name.
+         */
+        function formatDisplayName(fileName) {
+            if (fileName === GUI_FILE_NAME) {
+                return 'GUI (Desktop)';
+            } else if (fileName === MOBILE_GUI_FILE_NAME) {
+                return 'Mobile GUI';
+            } else if (fileName === 'blookingame.js') {
+                return 'Blook in Game';
+            } else if (fileName === 'removerandomname.js') {
+                return 'Remove Random Name';
+            } else if (fileName === 'subtle-highlight-answers.js') {
+                return 'Subtle Answers'; 
+            } else {
+                // Generic conversion: 'max-tokens.js' -> 'Max Tokens'
+                return fileName.replace('.js', '').split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+            }
+        }
+
+        /**
+         * Formats a directory name into a title case category name.
+         */
+        function formatCategoryName(category) {
+            // Converts 'crypto-hack' to 'Crypto Hack', 'tower-defense-2' to 'Tower Defense 2'
+            return category.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        /**
+         * Fetches all cheats from Global, GUI, and Game Mode directories.
+         */
+        async function fetchCheats() {
+            let allFetchPromises = [];
+
+            // 1. Fetch GUI and Mobile GUI (Category: GUI)
+            const specialCheats = [
+                { path: GUI_PATH, category: 'GUI' },
+                { path: MOBILE_GUI_PATH, category: 'GUI' }
+            ];
+
+            specialCheats.forEach(cheat => {
+                const rawUrl = RAW_URL_BASE + cheat.path;
+                const promise = fetch(rawUrl)
+                    .then(res => {
+                        if (!res.ok) throw new Error(`HTTP error fetching ${cheat.path}: ${res.status}`);
+                        return res.text().then(codeContent => ({
+                            fileName: cheat.path.split('/').pop(),
+                            codeContent: codeContent,
+                            category: cheat.category
+                        }));
+                    })
+                    .catch(error => {
+                        console.error(`Error fetching special cheat ${cheat.path}:`, error.message);
+                        return null;
+                    });
+                allFetchPromises.push(promise);
+            });
+
+            // 2. Fetch Global Cheats (Category: Global)
+            const globalApiUrl = API_BASE + GLOBAL_PATH;
+            const globalFetchPromise = fetch(globalApiUrl)
+                .then(res => res.ok ? res.json() : [])
+                .then(files => {
+                    return files
+                        .filter(file => file.type === 'file' && file.name.endsWith('.js') && !file.name.includes('.min.js') && !EXCLUDED_CHEATS.includes(file.name))
+                        .map(file => {
+                            const rawUrl = RAW_URL_BASE + GLOBAL_PATH + '/' + file.name;
+                            return fetch(rawUrl)
+                                .then(res => res.text().then(codeContent => ({
+                                    fileName: file.name,
+                                    codeContent: codeContent,
+                                    category: 'Global'
+                                })))
+                                .catch(error => {
+                                    console.error(`Error fetching global cheat ${file.name}:`, error.message);
+                                    return null;
+                                });
+                        });
+                })
+                .then(filePromises => Promise.all(filePromises).then(results => results.filter(c => c !== null)))
+                .catch(error => {
+                    console.error('Error processing Global Cheats:', error);
+                    return [];
+                });
+            
+            // Add global cheat promises to the main array (as a nested array)
+            allFetchPromises.push(globalFetchPromise);
+
+
+            // 3. Fetch Game Mode Cheats
+            const modePromises = GAME_MODE_PATHS.map(mode => {
+                const modeApiUrl = API_BASE + GAMEMODES_BASE_PATH + '/' + mode;
+                const modeRawPath = RAW_URL_BASE + GAMEMODES_BASE_PATH + '/' + mode + '/';
+                
+                return fetch(modeApiUrl)
+                    .then(res => res.ok ? res.json() : [])
+                    .then(files => {
+                        return files
+                            .filter(file => file.type === 'file' && file.name.endsWith('.js') && !file.name.includes('.min.js') && !EXCLUDED_CHEATS.includes(file.name))
+                            .map(file => {
+                                const rawUrl = modeRawPath + file.name;
+                                return fetch(rawUrl)
+                                    .then(res => res.text().then(codeContent => ({
+                                        fileName: file.name,
+                                        codeContent: codeContent,
+                                        category: formatCategoryName(mode)
+                                    })))
+                                    .catch(error => {
+                                        console.error(`Error fetching cheat ${file.name} in mode ${mode}:`, error.message);
+                                        return null;
+                                    });
+                            });
+                    })
+                    .then(modeFilePromises => Promise.all(modeFilePromises).then(results => results.filter(c => c !== null)))
+                    .catch(error => {
+                        console.error(`Error processing mode ${mode}:`, error);
+                        return [];
+                    });
+            });
+
+            // Add all game mode promises to the main array
+            allFetchPromises.push(...modePromises);
+
+            // Wait for everything to resolve
+            const results = await Promise.all(allFetchPromises);
+            
+            // Flatten the array (since some promises returned arrays)
+            return results.flat().filter(c => c !== null);
+        }
+
+        /**
+         * Renders the fetched cheats grouped by category.
+         * @param {Array<Object>} cheats The list of cheats.
+         */
+        function renderCheats(cheats) {
+            sectionsContainer.innerHTML = '';
+            
+            if (cheats.length === 0) {
+                statusMessage.textContent = "Could not load any cheat files. Check the console for errors.";
+                return;
+            }
+
+            statusMessage.innerHTML = ''; // Clear status message
+
+            // Group cheats by category
+            const groupedCheats = cheats.reduce((acc, cheat) => {
+                const category = cheat.category || 'Other';
+                if (!acc[category]) {
+                    acc[category] = [];
+                }
+                acc[category].push(cheat);
+                return acc;
+            }, {});
+
+            // Define display order for categories
+            // NOTE: Since GAME_MODE_PATHS is now sorted, the category order derived from it will also be sorted.
+            const categoryOrder = ['GUI', 'Global', ...GAME_MODE_PATHS.map(formatCategoryName)].filter(c => groupedCheats[c]);
+
+            categoryOrder.forEach(category => {
+                const categoryCheats = groupedCheats[category].sort((a, b) => a.fileName.localeCompare(b.fileName));
+
+                // 1. Create Section Header
+                const section = document.createElement('div');
+                section.className = 'category-section';
+
+                const header = document.createElement('h2');
+                header.className = 'category-header text-3xl sm:text-4xl text-white mb-6 pt-4 titan-text';
+                header.textContent = category;
+                section.appendChild(header);
+
+                // 2. Create Grid Container for Buttons
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 justify-items-center';
+
+                // 3. Create Buttons
+                categoryCheats.forEach(cheat => {
+                    const { fileName, codeContent } = cheat;
+                    const displayName = formatDisplayName(fileName);
+
+                    const container = document.createElement('a');
+                    
+                    // CRITICAL: Set the bookmarklet href immediately
+                    // It uses the javascript: URI scheme with the content URI-encoded
+                    container.href = "javascript:" + encodeURIComponent(codeContent); 
+                    
+                    container.className = 'blooket-button-container button-wrapper h-full'; 
+                    // Set the click handler to only copy the raw code
+                    container.onclick = (e) => copyRawCodeToClipboard(e, fileName, codeContent);
+
+                    const front = document.createElement('div');
+                    front.className = 'blooket-button-front text-base sm:text-lg';
+                    front.textContent = displayName;
+
+                    container.appendChild(front);
+                    grid.appendChild(container);
+                });
+
+                section.appendChild(grid);
+                sectionsContainer.appendChild(section);
+            });
+        }
+
+        // --- Initialization ---
+
+        async function loadCheats() {
+            try {
+                statusMessage.textContent = 'Fetching all cheat files (Global, GUI, and Game Modes)...';
+                const loadedCheats = await fetchCheats();
+                renderCheats(loadedCheats);
+            } catch (error) {
+                console.error('Fatal error during loading:', error);
+                statusMessage.className = "text-center text-lg text-red-400 p-4";
+                statusMessage.innerHTML = `
+                    <p>Error loading files from GitHub.</p>
+                    <p class="text-sm mt-2">${error.message}</p>
+                    <p class="text-xs mt-1">Check the console for details.</p>
+                `;
+            }
+        }
+
+        // Initialize the application on load
+        window.onload = loadCheats;
+    </script>
+</body>
+</html>
